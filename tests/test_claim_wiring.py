@@ -46,6 +46,11 @@ class ClaimWiringTests(unittest.TestCase):
         body = src[src.index("def disconnect"):]
         self.assertIn("retry_registration = 0", body)
 
+    def test_registration_sends_a_contact_and_understands_an_immediate_connection(self):
+        src = (PKG / "pairing.py").read_text()
+        self.assertIn('"ownerEmail": installer_email()', src)
+        self.assertIn('data.get("status") == "connected"', src)
+
     def test_install_registers_only_when_no_pairing_code_was_given(self):
         tree = ast.parse((PKG / "install.py").read_text())
         fn = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "_try_auto_connect")

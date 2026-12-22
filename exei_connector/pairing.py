@@ -35,11 +35,43 @@ def _exei_url(settings) -> str:
     return normalize_url(frappe.get_site_config().get("exei_url") or settings.exei_url)
 
 
-def register() -> str:
-    """Marketplace install: introduce this store to Exei with no pairing code and keep the claim link for its owner.
+def installer_email() -> str | None:
+    """Who runs this site: the first enabled System Manager with an email, never Administrator or our own API user.
 
-    Makes the user and keys now, so Exei can check they work before the owner is asked to claim. Exei imports nothing until
-    the owner claims. Returns a one-line outcome. Never raises: a failure is saved for the owner to see and retried.
+    Sent to Exei only as a contact, so an Exei admin can link the store to the right account.
+    """
+    try:
+        return _installer_email()
+    except Exception:  # noqa: BLE001 - a contact is optional; never let it stop an install
+        return None
+
+
+def _installer_email() -> str | None:
+    from exei_connector.install import integration_user_email
+
+    rows = frappe.get_all(
+        "Has Role",
+        filters={"role": "System Manager", "parenttype": "User"},
+        fields=["parent"],
+        order_by="creation asc",
+        limit_page_length=50,
+    )
+    skip = {"Administrator", "Guest", integration_user_email()}
+    for row in rows:
+        if row.parent in skip:
+            continue
+        enabled, email = frappe.db.get_value("User", row.parent, ["enabled", "email"]) or (0, None)
+        if enabled and email and "@" in email:
+            return email
+    return None
+
+
+def register() -> str:
+    """Install from the marketplace: introduce this store to Exei with no pairing code.
+
+    Makes the user and keys now. Exei logs in with them and, by default, connects the store at once. If Exei is set to
+    wait for the owner, a claim link is kept instead. Returns a one-line outcome. Never raises: a failure is saved for
+    the owner to see and retried every minute.
     """
     settings = frappe.get_single("Exei Settings")
     try:
@@ -57,6 +89,7 @@ def register() -> str:
                 "apiSecret": api_secret,
                 "eventSecret": event_secret,
                 "appVersion": __version__,
+                "ownerEmail": installer_email(),
             },
             timeout=TIMEOUT,
         )
@@ -70,6 +103,16 @@ def register() -> str:
     settings.exei_url = url
     settings.event_secret = event_secret
     settings.integration_user = user.name
+    if data.get("status") == "connected" and data.get("connectionId"):
+        settings.connection_id = data["connectionId"]
+        settings.status = "Connected"
+        settings.enabled = 1
+        settings.connected_at = now_datetime()
+        _clear_claim(settings)
+        settings.last_error = None
+        settings.save(ignore_permissions=True)
+        frappe.db.commit()
+        return f"Connected to Exei as {data['connectionId']}."
     settings.status = "Waiting for owner"
     settings.enabled = 0  # no events are recorded until the owner claims
     settings.claim_url = data["claimUrl"]

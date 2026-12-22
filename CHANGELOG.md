@@ -2,8 +2,8 @@
 
 ## 0.3.0
 
-- Marketplace install with no manual steps: on install the app creates its API user and keys, registers with Exei, and shows the owner a claim link in Exei Settings. The owner opens it once, signed in to Exei, and the store is connected. Nothing is sent or imported before that.
-- New status "Waiting for owner", with Check now and Get a new link buttons. A lost or expired link is replaced automatically.
+- Anyone can install it, with no manual steps: on install the app creates its API user and keys and registers with Exei. Exei checks the login and connects the store at once, and Exei Settings shows Connected. The site's admin email is sent as a contact so Exei can link the store to the right account.
+- If Exei is set to require a claim link instead, the app shows "Waiting for owner" with the link, Check now and Get a new link buttons, and replaces a lost or expired link by itself.
 - If Exei cannot be reached at install, the install still succeeds and registration is retried every minute.
 - Disconnect is the owner's choice and is never undone by itself.
 

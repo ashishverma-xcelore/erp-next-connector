@@ -37,7 +37,9 @@ Works with ERPNext **v15 and v16**; install is refused on other versions. What t
 
 ## Connect
 
-**Marketplace install (nothing to do in ERPNext).** Install the app. It creates the API user, its key and secret and an event secret, registers the store with Exei, and Exei Settings shows **Waiting for owner** with a **claim link**. Open that link while signed in to Exei and the store is connected within a minute. Exei imports nothing until then. If the link expires or is lost, the app asks for a new one by itself, or use **Get a new link**.
+**Install and nothing else (the normal way).** Install the app from the site's Install App list. It creates the API user, its key and secret and an event secret, registers the store with Exei, and Exei checks the login and connects it. Exei Settings shows **Connected** and the history import starts. The site's admin email is sent as a contact, so Exei can link the store to the right account. If Exei cannot be reached at install, the install still succeeds and registration is retried every minute.
+
+If your Exei service is set to `REGISTRATION_MODE=claim`, Exei Settings shows **Waiting for owner** with a claim link instead, and the store connects when the owner opens it.
 
 **With a pairing code in site config** (self-hosted benches). Before or right after installing, put the pairing code in site config:
 
@@ -71,9 +73,11 @@ Against a development Exei service, use its `https://` address as the Exei URL (
 |---|---|
 | `POST /apps/erpnext/pairing-codes` (x-api-key) | Exei admin: create a one-time code |
 | `POST /apps/erpnext/connect` (pairing code) | This app, on Connect |
-| `POST /apps/erpnext/register` (public, rate limited) | This app, at install: returns a claim link |
-| `GET /apps/erpnext/claims/:token` | This app, every minute while waiting: pending, claimed or expired |
-| `POST /apps/erpnext/claims/:token/accept` (x-api-key) | Exei backend, after the owner opens the claim link signed in |
+| `POST /apps/erpnext/register` (public, rate limited) | This app, at install: the store connects at once (or gets a claim link in claim mode) |
+| `GET /apps/erpnext/claims/:token` | This app, claim mode only: pending, claimed or expired |
+| `POST /apps/erpnext/claims/:token/accept` (x-api-key) | Exei backend, claim mode only |
+| `GET /connections?unassigned=true` (x-api-key) | Exei admin: stores that connected themselves and wait for a project |
+| `POST /connections/:id/owner` (x-api-key) | Exei admin: link a store to its project and organisation |
 | `POST /webhooks/erpnext/:connectionId` (signed) | This app, every minute |
 | `POST /apps/erpnext/:connectionId/disconnect` (signed) | This app, on Disconnect / Uninstall |
 | `GET /connections` (x-api-key) | Exei admin: every connected store, never keys |
