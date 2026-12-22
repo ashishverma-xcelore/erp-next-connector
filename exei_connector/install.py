@@ -2,6 +2,8 @@
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+from exei_connector.naming import integration_email_for
+
 ROLE = "Exei Read"
 
 # Read-only access, nothing more: what Exei needs to answer shoppers and owners.
@@ -44,18 +46,52 @@ def before_install():
 def after_install():
     ensure_role_and_permissions()
     create_custom_fields(CUSTOM_FIELDS, update=True)
+    user = ensure_integration_user()  # the user exists from the start; its keys are made when Exei pairs
     settings = frappe.get_single("Exei Settings")
+    settings.integration_user = user.name
     if not settings.status:
         settings.status = "Not connected"
+    warnings = environment_warnings()
+    if warnings and settings.status != "Connected":
+        settings.last_error = " ".join(warnings)[:1000]
     settings.save(ignore_permissions=True)
     frappe.db.commit()
-    print("Exei Connector installed. Open Exei Settings and click “Connect Exei”.")
+    print("Exei Connector installed.")
+    for line in warnings:
+        print(f"  Warning: {line}")
+    _try_auto_connect(first_install=True)
+
+
+def _try_auto_connect(first_install: bool = False):
+    from exei_connector.pairing import auto_connect_from_site_config
+
+    outcome = auto_connect_from_site_config()
+    if outcome:
+        print(f"  {outcome}")
+    elif first_install:
+        print("  Open Exei Settings and click “Connect Exei”, or set exei_pairing_code in site config and run bench migrate.")
+
+
+def environment_warnings():
+    """Things that would stop events reaching Exei. Reported, never fatal."""
+    warnings = []
+    try:
+        from frappe.utils.scheduler import is_scheduler_disabled
+
+        if is_scheduler_disabled():
+            warnings.append("The scheduler is disabled, so changes will not be sent. Run: bench --site <site> enable-scheduler.")
+    except Exception:  # noqa: BLE001 - a missing helper on some versions must not break install
+        pass
+    if not frappe.conf.get("host_name"):
+        warnings.append("host_name is not set in site config, so Exei may get a wrong site URL. Run: bench --site <site> set-config host_name https://your-site.")
+    return warnings
 
 
 def after_migrate():
     # Keeps permissions and fields in place after ERPNext upgrades.
     ensure_role_and_permissions()
     create_custom_fields(CUSTOM_FIELDS, update=True)
+    _try_auto_connect()  # covers an owner who added exei_pairing_code after install, then ran bench migrate
 
 
 def ensure_role_and_permissions():
@@ -69,8 +105,7 @@ def ensure_role_and_permissions():
 
 
 def integration_user_email():
-    host = (frappe.local.site or "site").split(":")[0]
-    return f"exei-integration@{host}"
+    return integration_email_for(frappe.local.site)
 
 
 def ensure_integration_user():

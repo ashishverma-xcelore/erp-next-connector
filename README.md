@@ -6,7 +6,7 @@ Install on an ERPNext site, click **Connect Exei**, and every store's products, 
 
 | When | What happens automatically |
 |---|---|
-| **Install** | Creates the read-only role **Exei Read** (24 DocTypes, read only), the Sales Order field `exei_checkout_id`, and the **Exei Settings** page |
+| **Install** | Creates the integration user, warns about a disabled scheduler or missing `host_name`, connects by itself if `exei_pairing_code` is in site config, and creates the read-only role **Exei Read** (24 DocTypes, read only), the Sales Order field `exei_checkout_id`, and the **Exei Settings** page |
 | **Connect Exei** | Creates the API-only user `exei-integration@<site>` (no password, Exei Read role), **generates its API key + secret**, generates an event-signing secret, and sends them **server-to-server** to Exei with a one-time pairing code. Exei verifies the key against this site, then starts importing history |
 | **Every change** | `doc_events` hooks on 16 DocTypes write an **Exei Outbox** row in the same transaction as the document (one pending row per document) |
 | **Every minute** | The scheduler sends pending rows to Exei, signed with `X-Frappe-Webhook-Signature`; failures retry with backoff (1 min → 1 h, up to 20 tries) |
@@ -36,6 +36,19 @@ Shared Frappe Cloud plans can only install apps listed on the Frappe Cloud Marke
 Works with ERPNext **v15 and v16**; install is refused on other versions. What the app reads and sends: [docs/data-and-permissions.md](docs/data-and-permissions.md). Release notes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Connect
+
+**Automatic (no clicks).** Before or right after installing, put the pairing code in site config:
+
+```bash
+bench --site <your-site> set-config exei_pairing_code EXEI-7K2M-9QXD
+bench --site <your-site> set-config exei_url <your Exei URL>            # optional, the default suits most accounts
+bench --site <your-site> set-config exei_import_since 2024-01-01        # optional
+bench --site <your-site> install-app exei_connector                     # or, if already installed: bench --site <your-site> migrate
+```
+
+The app creates the API user, generates its key and secret, and pairs with Exei. The code is removed from site config once used. If Exei is unreachable or the code expired, the install still succeeds and Exei Settings shows the error. Retry with `bench --site <your-site> exei-connect --code <new code>`.
+
+**By hand.**
 
 1. In your Exei dashboard, create a pairing code. It looks like `EXEI-7K2M-9QXD` and is valid for 15 minutes.
 2. In ERPNext open **Exei Settings** (`/app/exei-settings`) → **Connect Exei**.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Automatic setup at install: the integration user is created immediately, and if `exei_pairing_code` (and optionally `exei_url`, `exei_import_since`) is in site config, the app generates the API key and secret and pairs with Exei with no clicks. The code is removed from site config once used.
+- New command `bench --site <site> exei-connect --code EXEI-XXXX-XXXX` to pair or retry without the UI.
+- Install and migrate now warn (never fail) when the scheduler is disabled or `host_name` is not set.
+- Connect logic moved to one shared function used by the button, install and bench.
+- Fix: the integration user's email is valid on sites without a dot in the name (for example `frontend`).
+
 ## 0.1.0
 
 - First release.
