@@ -7,7 +7,7 @@ Everything to paste into the Marketplace dashboard, and the steps in order. Fiel
 | Requirement (Frappe's rules) | Status |
 |---|---|
 | Open source, MIT or GPL-compatible | MIT (`license.txt`) |
-| Public GitHub repository that you own | **TODO**: create it |
+| Public GitHub repository that you own | Done: `ashishverma-xcelore/erp-next-connector` is public |
 | Supports the current stable Frappe / ERPNext | v15 and v16 declared; **TODO**: prove it by installing on both (see section 6) |
 | Unique app name | `exei_connector` (**TODO**: check it is free in the Marketplace) |
 | Logo, descriptions, screenshots | Logo and text below; **TODO**: screenshots |
@@ -25,7 +25,7 @@ Everything to paste into the Marketplace dashboard, and the steps in order. Fiel
 
 > **Exei Connector links your ERPNext site to Exei**, the AI agent platform for e-commerce. Your AI shopping assistant and customer service agent then answer shoppers on your website, WhatsApp, Instagram, Messenger and by phone, using your live ERPNext data.
 >
-> **Connect in one click, with no API keys to copy.** Install the app, open *Exei Settings*, paste the pairing code from your Exei dashboard and press *Connect Exei*. The app creates its own read-only user and API key and hands them to Exei over a secure server-to-server call.
+> **Install it and you are connected. No API keys to copy, nothing to configure.** When the app is installed it creates its own read-only user and API key, hands them to Exei over a secure server-to-server call, and *Exei Settings* shows **Connected**. Your Exei team then links the store to your Exei account (it is told the email of your site's administrator so it can match them).
 >
 > **What your shoppers get**
 > - Product answers that use real prices and stock, so sold-out items are never recommended
@@ -47,7 +47,7 @@ Everything to paste into the Marketplace dashboard, and the steps in order. Fiel
 ## 2. Screenshots to capture (1280×800, light theme, demo data only)
 
 1. **Exei Settings, not connected**: the page with the *Connect Exei* button. ✅ Captured: `docs/screenshots/01-exei-settings-not-connected.png` (real, from ERPNext v16.64).
-2. **Connect dialog** with the pairing code field (use a sample code such as `EXEI-0000-0000`).
+2. **Install App dialog** with *Exei Connector* in the list (shows it needs no setup).
 3. **Exei Settings, connected**: status Connected, last flush time, pending events 0.
 4. **Exei Outbox list** with Sent events (Sales Order, Item, Bin).
 5. **Role Permission Manager** showing *Exei Read* with read-only access.
@@ -67,15 +67,17 @@ On the app page click **Complete Listing** and finish every step it shows: logo 
 
 ## 5. Submit and release
 
-1. Tag the release in GitHub (`git tag v0.1.0 && git push origin v0.1.0`).
+1. Tag the release in GitHub (`git tag v0.3.0 && git push origin v0.3.0`; use the version in `exei_connector/__init__.py`).
 2. Marketplace app page → **Releases** → **Publish** next to the release. State goes Draft → Awaiting Approval → Approved (or Rejected, with the reviewer's reasons).
 3. After approval the release reaches the Marketplace within about a week.
 4. For every later version: bump `__version__`, update `CHANGELOG.md`, tag, and press **Publish** again.
 
 ## 6. Pre-submission test checklist (do all of it)
 
-- [ ] Clean ERPNext **v16** site: install, connect, change an Item and an order, uninstall.
+- [ ] Clean ERPNext **v16** site: install (it should show Connected by itself), change an Item and an order, uninstall.
 - [ ] Clean ERPNext **v15** site: the same.
+- [ ] Install while Exei is unreachable: the install still succeeds, Settings shows the error, and it connects by itself once Exei is back.
+- [ ] The Exei service the app registers with is deployed at a public https address, so a reviewer's test install can connect.
 - [ ] Install fails with a clear message on an unsupported version.
 - [ ] Uninstall removes the role and disables the integration user; reinstall works.
 - [ ] Outbox keeps sending after a restart; stops after Disconnect.
