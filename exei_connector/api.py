@@ -23,6 +23,21 @@ def connect(pairing_code: str, exei_url: str | None = None, import_since: str | 
 
 
 @frappe.whitelist(methods=["POST"])
+def new_claim_link():
+    """Button: ask Exei for a fresh claim link (the old one expired or was lost)."""
+    frappe.only_for("System Manager")
+    return {"message": register()}
+
+
+@frappe.whitelist(methods=["POST"])
+def check_claim_now():
+    frappe.only_for("System Manager")
+    from exei_connector.pairing import check_claim
+
+    return check_claim()
+
+
+@frappe.whitelist(methods=["POST"])
 def disconnect():
     frappe.only_for("System Manager")
     notify_disconnect(reason="owner")
@@ -35,6 +50,9 @@ def disconnect():
         user.save(ignore_permissions=True)
     settings.status = "Not connected"
     settings.enabled = 0
+    settings.claim_url = None
+    settings.claim_expires_at = None
+    settings.retry_registration = 0  # a disconnect is the owner's choice: do not register again by itself
     settings.save(ignore_permissions=True)
     frappe.db.commit()
     return {"status": "Not connected"}

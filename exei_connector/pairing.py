@@ -25,6 +25,95 @@ def save_error(settings, message: str):
     frappe.db.commit()
 
 
+def _clear_claim(settings):
+    settings.claim_url = None
+    settings.claim_expires_at = None
+    settings.retry_registration = 0
+
+
+def _exei_url(settings) -> str:
+    return normalize_url(frappe.get_site_config().get("exei_url") or settings.exei_url)
+
+
+def register() -> str:
+    """Marketplace install: introduce this store to Exei with no pairing code and keep the claim link for its owner.
+
+    Makes the user and keys now, so Exei can check they work before the owner is asked to claim. Exei imports nothing until
+    the owner claims. Returns a one-line outcome. Never raises: a failure is saved for the owner to see and retried.
+    """
+    settings = frappe.get_single("Exei Settings")
+    try:
+        url = _exei_url(settings)
+        ensure_role_and_permissions()
+        user = ensure_integration_user()
+        api_key, api_secret = generate_api_keys(user)
+        event_secret = frappe.generate_hash(length=48)
+        resp = requests.post(
+            f"{url}/apps/erpnext/register",
+            json={
+                "siteUrl": frappe.utils.get_url().rstrip("/"),
+                "siteName": frappe.local.site,
+                "apiKey": api_key,
+                "apiSecret": api_secret,
+                "eventSecret": event_secret,
+                "appVersion": __version__,
+            },
+            timeout=TIMEOUT,
+        )
+        if not resp.ok:
+            raise RuntimeError(f"Exei refused the registration ({resp.status_code}): {_error_message(resp)}")
+        data = resp.json()
+    except Exception as exc:  # noqa: BLE001 - install must not fail because Exei is down
+        settings.retry_registration = 1  # the scheduler tries again; a fix on either side then needs no action
+        save_error(settings, f"Could not register with Exei: {exc}")
+        return f"Exei registration failed ({exc}). It will be retried every minute."
+    settings.exei_url = url
+    settings.event_secret = event_secret
+    settings.integration_user = user.name
+    settings.status = "Waiting for owner"
+    settings.enabled = 0  # no events are recorded until the owner claims
+    settings.claim_url = data["claimUrl"]
+    settings.claim_expires_at = frappe.utils.get_datetime(data["expiresAt"]).replace(tzinfo=None)
+    settings.retry_registration = 0
+    settings.last_error = None
+    settings.save(ignore_permissions=True)
+    frappe.db.commit()
+    return f"Open this link, signed in to Exei, to finish connecting: {data['claimUrl']}"
+
+
+def check_claim() -> dict:
+    """Every minute. Waiting: has the owner claimed? Lost or expired: register again. Registration failed: retry."""
+    settings = frappe.get_single("Exei Settings")
+    if settings.retry_registration and settings.status in ("Error", "Not connected"):
+        return {"registered": register()}
+    if settings.status != "Waiting for owner" or not settings.claim_url:
+        return {"skipped": settings.status}
+    try:
+        url = _exei_url(settings)
+        token = settings.claim_url.rstrip("/").rsplit("/", 1)[-1]
+        resp = requests.get(f"{url}/apps/erpnext/claims/{token}", timeout=10)
+    except Exception:  # noqa: BLE001 - Exei unreachable: ask again next minute
+        return {"waiting": True}
+    if resp.status_code == 404:
+        return {"registered": register()}  # Exei does not know this link (it was replaced or cleaned up)
+    if not resp.ok:
+        return {"waiting": True}
+    data = resp.json()
+    if data.get("status") == "claimed" and data.get("connectionId"):
+        settings.connection_id = data["connectionId"]
+        settings.status = "Connected"
+        settings.enabled = 1
+        settings.connected_at = now_datetime()
+        settings.last_error = None
+        _clear_claim(settings)
+        settings.save(ignore_permissions=True)
+        frappe.db.commit()
+        return {"claimed": data["connectionId"]}
+    if data.get("status") == "expired":
+        return {"registered": register()}
+    return {"waiting": True}
+
+
 def pair(pairing_code: str, exei_url: str | None = None, import_since: str | None = None) -> dict:
     """Keys go straight to Exei and are never shown. Raises with a readable message on any failure."""
     settings = frappe.get_single("Exei Settings")
@@ -73,6 +162,7 @@ def pair(pairing_code: str, exei_url: str | None = None, import_since: str | Non
     settings.enabled = 1
     settings.connected_at = now_datetime()
     settings.last_error = None
+    _clear_claim(settings)
     settings.save(ignore_permissions=True)
     frappe.db.commit()
     return {

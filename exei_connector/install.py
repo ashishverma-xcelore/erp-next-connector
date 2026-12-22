@@ -69,7 +69,10 @@ def _try_auto_connect(first_install: bool = False):
     if outcome:
         print(f"  {outcome}")
     elif first_install:
-        print("  Open Exei Settings and click “Connect Exei”, or set exei_pairing_code in site config and run bench migrate.")
+        # No pairing code anywhere: this is a marketplace install. Introduce the store to Exei; its owner claims it.
+        from exei_connector.pairing import register
+
+        print(f"  {register()}")
 
 
 def environment_warnings():

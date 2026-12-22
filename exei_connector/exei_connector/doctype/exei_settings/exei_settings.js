@@ -1,13 +1,32 @@
 frappe.ui.form.on("Exei Settings", {
 	refresh(frm) {
 		const connected = frm.doc.status === "Connected";
+		const waiting = frm.doc.status === "Waiting for owner" && frm.doc.claim_url;
 
-		frm.set_intro(
-			connected
-				? __("Connected to Exei as {0}. Changes are sent every minute.", [frm.doc.connection_id])
-				: __("Click <b>Connect Exei</b> and paste the pairing code from your Exei dashboard. The app creates the API user and keys for you."),
-			connected ? "green" : "blue"
-		);
+		if (waiting) {
+			frm.set_intro(
+				__("Almost done. Open the <a href='{0}' target='_blank' rel='noopener'>claim link</a> while signed in to Exei to connect this store. The app already created its API user and keys; nothing is sent until you do.", [frm.doc.claim_url]),
+				"orange"
+			);
+			frm.add_custom_button(__("Check now"), () =>
+				frappe.call({ method: "exei_connector.api.check_claim_now", freeze: true, callback: () => frm.reload_doc() })
+			);
+			frm.add_custom_button(__("Get a new link"), () =>
+				frappe.call({ method: "exei_connector.api.new_claim_link", freeze: true, callback: () => frm.reload_doc() })
+			);
+		} else {
+			frm.set_intro(
+				connected
+					? __("Connected to Exei as {0}. Changes are sent every minute.", [frm.doc.connection_id])
+					: __("Click <b>Connect Exei</b> and paste the pairing code from your Exei dashboard, or <b>Get a claim link</b>. The app creates the API user and keys for you."),
+				connected ? "green" : "blue"
+			);
+			if (!connected) {
+				frm.add_custom_button(__("Get a claim link"), () =>
+					frappe.call({ method: "exei_connector.api.new_claim_link", freeze: true, callback: () => frm.reload_doc() })
+				);
+			}
+		}
 
 		frm.add_custom_button(connected ? __("Reconnect") : __("Connect Exei"), () => open_connect_dialog(frm)).addClass(
 			"btn-primary"

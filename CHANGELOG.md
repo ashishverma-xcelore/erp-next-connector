@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Marketplace install with no manual steps: on install the app creates its API user and keys, registers with Exei, and shows the owner a claim link in Exei Settings. The owner opens it once, signed in to Exei, and the store is connected. Nothing is sent or imported before that.
+- New status "Waiting for owner", with Check now and Get a new link buttons. A lost or expired link is replaced automatically.
+- If Exei cannot be reached at install, the install still succeeds and registration is retried every minute.
+- Disconnect is the owner's choice and is never undone by itself.
+
 ## 0.2.0
 
 - Automatic setup at install: the integration user is created immediately, and if `exei_pairing_code` (and optionally `exei_url`, `exei_import_since`) is in site config, the app generates the API key and secret and pairs with Exei with no clicks. The code is removed from site config once used.

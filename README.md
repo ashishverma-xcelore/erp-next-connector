@@ -37,7 +37,9 @@ Works with ERPNext **v15 and v16**; install is refused on other versions. What t
 
 ## Connect
 
-**Automatic (no clicks).** Before or right after installing, put the pairing code in site config:
+**Marketplace install (nothing to do in ERPNext).** Install the app. It creates the API user, its key and secret and an event secret, registers the store with Exei, and Exei Settings shows **Waiting for owner** with a **claim link**. Open that link while signed in to Exei and the store is connected within a minute. Exei imports nothing until then. If the link expires or is lost, the app asks for a new one by itself, or use **Get a new link**.
+
+**With a pairing code in site config** (self-hosted benches). Before or right after installing, put the pairing code in site config:
 
 ```bash
 bench --site <your-site> set-config exei_pairing_code EXEI-7K2M-9QXD
@@ -69,6 +71,9 @@ Against a development Exei service, use its `https://` address as the Exei URL (
 |---|---|
 | `POST /apps/erpnext/pairing-codes` (x-api-key) | Exei admin: create a one-time code |
 | `POST /apps/erpnext/connect` (pairing code) | This app, on Connect |
+| `POST /apps/erpnext/register` (public, rate limited) | This app, at install: returns a claim link |
+| `GET /apps/erpnext/claims/:token` | This app, every minute while waiting: pending, claimed or expired |
+| `POST /apps/erpnext/claims/:token/accept` (x-api-key) | Exei backend, after the owner opens the claim link signed in |
 | `POST /webhooks/erpnext/:connectionId` (signed) | This app, every minute |
 | `POST /apps/erpnext/:connectionId/disconnect` (signed) | This app, on Disconnect / Uninstall |
 | `GET /connections` (x-api-key) | Exei admin: every connected store, never keys |

@@ -45,6 +45,6 @@ doc_events = {doctype: {event: _HANDLER for event in events} for doctype, events
 
 # ------------------------------------------------------------------ sender
 scheduler_events = {
-    "cron": {"* * * * *": ["exei_connector.events.flush_outbox"]},
+    "cron": {"* * * * *": ["exei_connector.events.flush_outbox", "exei_connector.pairing.check_claim"]},
     "daily": ["exei_connector.events.cleanup_outbox"],
 }
