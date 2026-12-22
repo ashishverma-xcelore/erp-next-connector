@@ -1,0 +1,141 @@
+{
+ "actions": [],
+ "creation": "2026-12-17 18:00:00.000000",
+ "description": "Connects this ERPNext site to Exei AI agents",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "connection_section",
+  "status",
+  "connection_id",
+  "connected_at",
+  "column_break_conn",
+  "exei_url",
+  "enabled",
+  "sync_section",
+  "pending_events",
+  "last_flush_at",
+  "column_break_sync",
+  "last_error",
+  "security_section",
+  "integration_user",
+  "event_secret"
+ ],
+ "fields": [
+  {
+   "fieldname": "connection_section",
+   "fieldtype": "Section Break",
+   "label": "Connection"
+  },
+  {
+   "default": "Not connected",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Not connected\nConnected\nError",
+   "read_only": 1
+  },
+  {
+   "fieldname": "connection_id",
+   "fieldtype": "Data",
+   "label": "Connection ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "connected_at",
+   "fieldtype": "Datetime",
+   "label": "Connected At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_conn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "https://api.exei.ai",
+   "description": "The address of your Exei account. Leave the default unless Exei support gives you a different one.",
+   "fieldname": "exei_url",
+   "fieldtype": "Data",
+   "label": "Exei URL",
+   "options": "URL"
+  },
+  {
+   "default": "0",
+   "description": "Send changes to Exei. Switched on by Connect Exei.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Send Changes"
+  },
+  {
+   "fieldname": "sync_section",
+   "fieldtype": "Section Break",
+   "label": "Sync"
+  },
+  {
+   "default": "0",
+   "fieldname": "pending_events",
+   "fieldtype": "Int",
+   "label": "Pending Events",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_flush_at",
+   "fieldtype": "Datetime",
+   "label": "Last Sent At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_sync",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_error",
+   "fieldtype": "Small Text",
+   "label": "Last Error",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "security_section",
+   "fieldtype": "Section Break",
+   "label": "Security"
+  },
+  {
+   "description": "API-only user with the read-only Exei Read role, created by the app",
+   "fieldname": "integration_user",
+   "fieldtype": "Link",
+   "label": "Integration User",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "description": "Signs every event sent to Exei. Generated on Connect; never shown.",
+   "fieldname": "event_secret",
+   "fieldtype": "Password",
+   "hidden": 1,
+   "label": "Event Secret",
+   "length": 200
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-17 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Exei Connector",
+ "name": "Exei Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

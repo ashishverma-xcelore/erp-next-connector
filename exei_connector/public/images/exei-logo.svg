@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Exei Connector">
+  <rect width="256" height="256" rx="56" fill="#5B4BFF"/>
+  <path d="M84 70h92v26H114v22h54v26h-54v22h62v26H84z" fill="#FFFFFF"/>
+  <circle cx="198" cy="64" r="14" fill="#FFB86B"/>
+</svg>
