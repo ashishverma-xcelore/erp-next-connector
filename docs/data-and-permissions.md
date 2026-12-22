@@ -11,7 +11,7 @@ For merchants and for the Frappe Cloud reviewers: exactly what this app reads, s
 | DocType **Exei Settings** (single) | Connection status and the event-signing secret (a Password field, encrypted by Frappe) |
 | DocType **Exei Outbox** | Queue of events waiting to be sent |
 
-On **Connect Exei** it also creates one API-only user `exei-integration@<site>` (no password, role Exei Read) with its own API key and secret.
+It also creates one API-only user `exei-integration@<site>` (no password, role Exei Read) with its own API key and secret. This happens at install, and again if the store is connected by hand with a pairing code.
 
 ## DocTypes the integration user can read
 
@@ -19,7 +19,7 @@ Company, Currency, UOM, Warehouse, Item, Item Group, Brand, Item Price, Price Li
 
 ## What is sent to Exei
 
-1. **During connect:** the site URL, the API key and secret of the integration user, and the event secret. This happens once, server-to-server over HTTPS, together with a one-time pairing code.
+1. **At install (or when connecting):** the site URL and name, the API key and secret of the integration user, the event secret, the app version and the email address of the site's first System Manager (as a contact, so Exei can link the store to the right account). This happens once, server-to-server over HTTPS. A manual connection sends a one-time pairing code instead of the contact email.
 2. **On every change** to the 16 tracked DocTypes: a small signed message with the document type, name, modified time and event name. It contains **no document content**. Exei then reads the full document with the API key.
 3. **During sync:** Exei reads the documents above through the Frappe REST API, using the read-only user.
 
@@ -32,7 +32,7 @@ Only its own records: Exei Settings, Exei Outbox, and the integration user and i
 ## Security notes
 
 - Events are signed with HMAC-SHA256 (`X-Frappe-Webhook-Signature`) using a per-site secret.
-- The pairing code is single use and expires after 15 minutes.
+- A pairing code, when used, is single use and expires after 15 minutes.
 - **Disconnect** rotates the key secret, so the old key stops working at once.
 - **Uninstall** tells Exei, disables the integration user, removes its key and deletes the role.
 - Exei stores the site's API secret encrypted (AES-256-GCM).
