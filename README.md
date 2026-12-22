@@ -20,7 +20,7 @@ Tracked DocTypes: Warehouse, Item Group, Brand, Item, Item Price, Customer, Supp
 **Self-hosted bench**
 
 ```bash
-bench get-app https://github.com/<your-org>/exei_connector   # or: bench get-app /path/to/exei_connector
+bench get-app https://github.com/<your-org>/erp-next-connector   # or: bench get-app /path/to/erp-next-connector
 bench --site <your-site> install-app exei_connector
 bench --site <your-site> migrate
 ```
