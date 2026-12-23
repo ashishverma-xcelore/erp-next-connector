@@ -18,11 +18,18 @@ def _error_message(resp) -> str:
         return resp.text[:300]
 
 
+def _commit_new_keys():
+    """Exei logs in with the new key while we wait for its answer. That login is a separate request, which cannot see
+    anything this transaction has not committed."""
+    frappe.db.commit()  # nosemgrep: frappe-manual-commit
+
+
 def save_error(settings, message: str):
     settings.status = "Error"
     settings.last_error = message[:1000]
     settings.save(ignore_permissions=True)
-    frappe.db.commit()
+    # Callers raise right after this, which rolls the request back. The owner must still see the error.
+    frappe.db.commit()  # nosemgrep: frappe-manual-commit
 
 
 def _clear_claim(settings):
@@ -80,6 +87,7 @@ def register() -> str:
         user = ensure_integration_user()
         api_key, api_secret = generate_api_keys(user)
         event_secret = frappe.generate_hash(length=48)
+        _commit_new_keys()
         resp = requests.post(
             f"{url}/apps/erpnext/register",
             json={
@@ -111,7 +119,6 @@ def register() -> str:
         _clear_claim(settings)
         settings.last_error = None
         settings.save(ignore_permissions=True)
-        frappe.db.commit()
         return f"Connected to Exei as {data['connectionId']}."
     settings.status = "Waiting for owner"
     settings.enabled = 0  # no events are recorded until the owner claims
@@ -120,7 +127,6 @@ def register() -> str:
     settings.retry_registration = 0
     settings.last_error = None
     settings.save(ignore_permissions=True)
-    frappe.db.commit()
     return f"Open this link, signed in to Exei, to finish connecting: {data['claimUrl']}"
 
 
@@ -150,7 +156,6 @@ def check_claim() -> dict:
         settings.last_error = None
         _clear_claim(settings)
         settings.save(ignore_permissions=True)
-        frappe.db.commit()
         return {"claimed": data["connectionId"]}
     if data.get("status") == "expired":
         return {"registered": register()}
@@ -171,6 +176,7 @@ def pair(pairing_code: str, exei_url: str | None = None, import_since: str | Non
     user = ensure_integration_user()
     api_key, api_secret = generate_api_keys(user)
     event_secret = frappe.generate_hash(length=48)
+    _commit_new_keys()
 
     try:
         resp = requests.post(
@@ -207,7 +213,8 @@ def pair(pairing_code: str, exei_url: str | None = None, import_since: str | Non
     settings.last_error = None
     _clear_claim(settings)
     settings.save(ignore_permissions=True)
-    frappe.db.commit()
+    # bench exei-connect has no request or job around it to commit for us, and Exei already holds this connection.
+    frappe.db.commit()  # nosemgrep: frappe-manual-commit
     return {
         "connection_id": data["connectionId"],
         "erp_user": data.get("erpUser"),

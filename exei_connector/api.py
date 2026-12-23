@@ -54,7 +54,6 @@ def disconnect():
     settings.claim_expires_at = None
     settings.retry_registration = 0  # a disconnect is the owner's choice: do not register again by itself
     settings.save(ignore_permissions=True)
-    frappe.db.commit()
     return {"status": "Not connected"}
 
 

@@ -55,7 +55,6 @@ def after_install():
     if warnings and settings.status != "Connected":
         settings.last_error = " ".join(warnings)[:1000]
     settings.save(ignore_permissions=True)
-    frappe.db.commit()
     print("Exei Connector installed.")
     for line in warnings:
         print(f"  Warning: {line}")
@@ -162,4 +161,3 @@ def before_uninstall():
     if frappe.db.exists("Role", ROLE):
         frappe.delete_doc("Role", ROLE, ignore_permissions=True, force=True)
     # The Sales Order field exei_checkout_id is kept on purpose: it holds order data.
-    frappe.db.commit()

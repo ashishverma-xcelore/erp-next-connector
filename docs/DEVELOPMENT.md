@@ -14,6 +14,14 @@ For people who run the app on their own bench, develop it, or run the Exei side.
 
 Tracked DocTypes: Warehouse, Item Group, Brand, Item, Item Price, Customer, Supplier, Sales Order, Sales Invoice, Delivery Note, Payment Entry, Quotation, Purchase Order, Purchase Receipt, Purchase Invoice, **Bin** (stock levels: the app sees them directly, webhooks could not).
 
+## Self-hosted bench
+
+```bash
+bench get-app https://github.com/ashishverma-xcelore/erp-next-connector
+bench --site <your-site> install-app exei_connector
+bench --site <your-site> migrate
+```
+
 ## Other ways to connect
 
 **Claim mode.** If the Exei service runs with `REGISTRATION_MODE=claim`, Exei Settings shows **Waiting for owner** with a claim link, and the store connects when the owner opens it. Buttons: **Check now**, **Get a new link**.

@@ -32,15 +32,7 @@ What exactly is read and sent: [docs/data-and-permissions.md](docs/data-and-perm
 
 ## Install
 
-On Frappe Cloud: your site → **Apps** → **Install App** → **Exei Connector**.
-
-Self-hosted:
-
-```bash
-bench get-app https://github.com/ashishverma-xcelore/erp-next-connector
-bench --site <your-site> install-app exei_connector
-bench --site <your-site> migrate
-```
+On Frappe Cloud: your site → **Apps** → **Install App** → **Exei Connector**. For other ways to run it, see the developer notes linked below.
 
 Works with ERPNext **v15 and v16**. The install is refused on other versions.
 

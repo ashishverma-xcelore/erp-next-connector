@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- Fix: the new API key is committed before Exei is asked to log in with it. Without this the login check at connect or install cannot succeed.
+- Frappe Marketplace audit: removed unnecessary manual commits, explained the ones that are needed, and removed `set_user` from the bench command.
+- Installation commands moved out of the public description into the developer notes.
+
 ## 0.3.0
 
 - Anyone can install it, with no manual steps: on install the app creates its API user and keys and registers with Exei. Exei checks the login and connects the store at once, and Exei Settings shows Connected. The site's admin email is sent as a contact so Exei can link the store to the right account.

@@ -99,7 +99,8 @@ def flush_outbox(limit: int = BATCH) -> dict:
             failed += 1
             if network_errors >= 3:
                 break  # Exei is down: try again next minute instead of waiting on every row
-        frappe.db.commit()
+        # Recorded per row: a crash later in the batch must not send delivered events again.
+        frappe.db.commit()  # nosemgrep: frappe-manual-commit
 
     pending = frappe.db.count(OUTBOX, {"status": "Pending"})
     frappe.db.set_single_value(
@@ -110,7 +111,6 @@ def flush_outbox(limit: int = BATCH) -> dict:
             "last_error": None if not failed else f"{failed} event(s) not delivered in the last run",
         },
     )
-    frappe.db.commit()
     return {"sent": sent, "failed": failed, "pending": pending}
 
 
@@ -118,4 +118,3 @@ def cleanup_outbox():
     """Daily: drop delivered rows after 7 days and failed ones after 30."""
     frappe.db.delete(OUTBOX, {"status": "Sent", "creation": ["<", add_to_date(now_datetime(), days=-7)]})
     frappe.db.delete(OUTBOX, {"status": "Failed", "creation": ["<", add_to_date(now_datetime(), days=-30)]})
-    frappe.db.commit()

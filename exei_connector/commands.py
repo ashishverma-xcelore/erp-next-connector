@@ -19,7 +19,6 @@ def exei_connect(context, code, url, since):
     frappe.init(site)
     frappe.connect()
     try:
-        frappe.set_user("Administrator")
         result = pair(code, url, since)
         click.echo(f"Connected as {result['connection_id']}; Exei is importing {result['importing']} kinds of documents.")
     except Exception as exc:  # noqa: BLE001
