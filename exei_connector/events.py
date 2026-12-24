@@ -1,8 +1,9 @@
-"""Change events: written to Exei Outbox with the change, sent by a scheduler job with retries."""
+"""Change events: written to Exei Outbox with the change, sent right after the commit, retried by the scheduler."""
 import frappe
 import requests
 from frappe.utils import add_to_date, now_datetime
 
+from exei_connector.related import POSTING_EVENTS, linked_documents, newest_per_document, stock_locations
 from exei_connector.signing import build_body, event_name, is_permanent_failure, retry_delay_seconds, sign
 
 OUTBOX = "Exei Outbox"
@@ -21,36 +22,83 @@ def _is_live(settings) -> bool:
 
 def on_doc_event(doc, method=None):
     """doc_events hook for every tracked DocType. Runs inside the document's own transaction."""
-    if frappe.flags.in_install or frappe.flags.in_migrate or frappe.flags.in_patch:
+    if not _should_record():
         return
-    if not _is_live(_settings()):
-        return
+    if doc.flags.in_delete and method != "on_trash":
+        return  # Frappe fires on_change after on_trash; it must not look like the document still exists
     ev = event_name(method or "on_update")
-    modified = str(doc.modified)
-    pending = frappe.db.get_value(OUTBOX, {"ref_doctype": doc.doctype, "ref_name": doc.name, "status": "Pending"}, "name")
-    if pending:
-        # One pending row per document is enough: Exei always fetches the latest version.
-        frappe.db.set_value(
-            OUTBOX, pending, {"doc_modified": modified, "event": ev, "docstatus_value": doc.docstatus or 0}, update_modified=False
-        )
-        return
+    _record(doc.doctype, doc.name, ev, str(doc.modified), doc.docstatus or 0)
+    if method in POSTING_EVENTS:
+        _record_related(doc)
+
+
+def on_stock_event(doc, method=None):
+    """Stock Entry and Stock Reconciliation are not sent themselves, only the stock levels they move."""
+    if _should_record():
+        _record_related(doc)
+
+
+def _should_record() -> bool:
+    if frappe.flags.in_install or frappe.flags.in_migrate or frappe.flags.in_patch:
+        return False
+    return _is_live(_settings())
+
+
+def _record_related(doc):
+    items = doc.get("items") or []
+    for doctype, name in linked_documents(doc.doctype, items, doc.get("references") or []):
+        if doctype not in frappe.get_hooks("doc_events"):
+            continue  # a reference to something Exei does not sync, such as a Journal Entry
+        row = frappe.db.get_value(doctype, name, ["modified", "docstatus"], as_dict=True)
+        if row:
+            _record(doctype, name, "on_change", str(row.modified), row.docstatus)
+    for item_code, warehouse in stock_locations(items):
+        row = frappe.db.get_value("Bin", {"item_code": item_code, "warehouse": warehouse}, ["name", "modified"], as_dict=True)
+        if row:
+            _record("Bin", row.name, "on_update", str(row.modified), 0)
+
+
+def _record(doctype: str, name: str, event: str, modified: str, docstatus: int):
+    # Always a new row. Editing a waiting one races with the sender, which could mark it Sent and lose the change.
     frappe.get_doc(
         {
             "doctype": OUTBOX,
-            "ref_doctype": doc.doctype,
-            "ref_name": doc.name,
-            "event": ev,
+            "ref_doctype": doctype,
+            "ref_name": name,
+            "event": event,
             "doc_modified": modified,
-            "docstatus_value": doc.docstatus or 0,
+            "docstatus_value": docstatus,
             "status": "Pending",
             "attempts": 0,
             "next_retry": now_datetime(),
         }
     ).insert(ignore_permissions=True)
+    _send_after_commit()
+
+
+def _send_after_commit():
+    """Queue one send for this transaction, to run once the change is committed."""
+    if frappe.flags.exei_send_queued:
+        return
+    frappe.flags.exei_send_queued = True
+    frappe.db.after_commit.add(_enqueue_send)
+    frappe.db.after_rollback.add(_forget_send)
+
+
+def _forget_send():
+    frappe.flags.exei_send_queued = False
+
+
+def _enqueue_send():
+    _forget_send()
+    try:
+        frappe.enqueue("exei_connector.events.flush_outbox", queue="short")
+    except Exception:  # noqa: BLE001 - the save is already committed; the scheduled send picks the row up
+        frappe.log_error(title="Exei: could not queue an immediate send")
 
 
 def flush_outbox(limit: int = BATCH) -> dict:
-    """Every minute: send pending events, oldest first. Stops early if Exei is unreachable."""
+    """Send pending events, oldest first. Stops early if Exei is unreachable."""
     settings = _settings()
     if not _is_live(settings):
         return {"sent": 0, "skipped": "not connected"}
@@ -65,7 +113,7 @@ def flush_outbox(limit: int = BATCH) -> dict:
     )
     sent = failed = 0
     network_errors = 0
-    for row in rows:
+    for row, names in newest_per_document(rows):
         body = build_body(row.ref_doctype, row.ref_name, row.doc_modified, row.docstatus_value, row.event)
         try:
             resp = requests.post(
@@ -80,7 +128,8 @@ def flush_outbox(limit: int = BATCH) -> dict:
             network_errors += 1
 
         if status and 200 <= status < 300:
-            frappe.db.set_value(OUTBOX, row.name, {"status": "Sent", "sent_at": now_datetime(), "last_error": None})
+            sent_values = {"status": "Sent", "sent_at": now_datetime(), "last_error": None}
+            frappe.db.set_value(OUTBOX, {"name": ["in", names]}, sent_values)
             sent += 1
             network_errors = 0
         else:
@@ -88,7 +137,7 @@ def flush_outbox(limit: int = BATCH) -> dict:
             permanent = bool(status) and is_permanent_failure(status)
             frappe.db.set_value(
                 OUTBOX,
-                row.name,
+                {"name": ["in", names]},
                 {
                     "attempts": attempts,
                     "last_error": f"HTTP {status}: {error}" if status else error,

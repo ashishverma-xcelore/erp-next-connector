@@ -16,7 +16,7 @@ Connect your ERPNext site to **Exei**, the AI agent platform for e-commerce. You
 |---|---|
 | **Install** | Creates a read-only role (**Exei Read**), an API-only user for Exei, and the **Exei Settings** page, then connects to Exei by itself |
 | **Every change** | When an Item, Price, Stock level, Customer, Order, Delivery, Invoice, Payment or Purchase document changes, the app records a small signed notice |
-| **Every minute** | The notices are sent to Exei. If Exei is unreachable they are retried automatically (1 minute up to 1 hour) |
+| **Right after saving** | The notices are sent to Exei. If Exei is unreachable they are retried automatically, with growing pauses of up to 1 hour |
 | **Disconnect** | Tells Exei and stops its access at once |
 | **Uninstall** | Disables the app's user and removes its key. The `exei_checkout_id` field on Sales Order stays, because it holds order data |
 

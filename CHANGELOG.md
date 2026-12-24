@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.2
+
+- Changes are sent to Exei right after they are saved. The scheduled job now only retries.
+- Stock levels and linked document statuses moved by a submit or cancel are sent at once too.
+- Fix: deleting a submitted-type document (order, invoice, quotation and so on) was not reported.
+- Fix: a save made while an earlier notice was being sent could be lost.
+
 ## 0.3.1
 
 - Fix: the new API key is committed before Exei is asked to log in with it. Without this the login check at connect or install cannot succeed.

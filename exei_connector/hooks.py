@@ -37,13 +37,18 @@ TRACKED_DOCTYPES = {
     "Purchase Order": _SUBMITTABLE,
     "Purchase Receipt": _SUBMITTABLE,
     "Purchase Invoice": _SUBMITTABLE,
-    # Stock levels: the app can see these directly (webhooks could not); pending rows are merged per Bin.
+    # Stock levels: the app can see these directly (webhooks could not); sent once per Bin per run.
     "Bin": ["on_update"],
 }
 
 doc_events = {doctype: {event: _HANDLER for event in events} for doctype, events in TRACKED_DOCTYPES.items()}
 
+# Not sent themselves: they move stock, which ERPNext writes without any Bin event.
+for _doctype in ("Stock Entry", "Stock Reconciliation"):
+    doc_events[_doctype] = {event: "exei_connector.events.on_stock_event" for event in ("on_submit", "on_cancel")}
+
 # ------------------------------------------------------------------ sender
+# Changes are sent right after they are committed; this cron retries whatever did not get through.
 scheduler_events = {
     "cron": {"* * * * *": ["exei_connector.events.flush_outbox", "exei_connector.pairing.check_claim"]},
     "daily": ["exei_connector.events.cleanup_outbox"],
