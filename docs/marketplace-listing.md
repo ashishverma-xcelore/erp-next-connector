@@ -16,42 +16,64 @@ Everything to paste into the Marketplace dashboard, and the steps in order. Fiel
 
 ## 1. Listing text
 
-**App name:** `exei_connector`  **App title:** Exei Connector  **Category:** Integrations
+| Field | Content |
+|---|---|
+| App name | `exei_connector` |
+| Title | Exei: AI Agents for E-commerce |
+| Publisher | Exei by Xcelore |
+| Email | support@exei.ai |
+| Categories | E-commerce, Communication |
+| Website | https://exei.ai |
+| Support | https://exei.ai/contact-us |
+| Documentation | https://exei.ai/user-guide |
+| Terms of Service | https://exei.ai/terms-and-conditions |
+| Privacy Policy | https://exei.ai/privacy-policy |
+| Price | Free |
 
-**Short description (57 characters, limit 40–80):**
-> Sync ERPNext products, stock and orders to Exei AI agents
+**Short description (limit 40–80 characters):**
+> AI agents that answer shoppers with your ERPNext products, prices and stock
 
 **Long description:**
 
-> **Exei Connector links your ERPNext site to Exei**, the AI agent platform for e-commerce. Your AI shopping assistant and customer service agent then answer shoppers on your website, WhatsApp, Instagram, Messenger and by phone, using your live ERPNext data.
+> Exei gives your store AI agents that talk to shoppers on your website, WhatsApp, Instagram, Messenger and phone calls. This app connects your ERPNext catalog to them.
 >
-> **Install it and you are connected. No API keys to copy, nothing to configure.** When the app is installed it creates its own read-only user and API key, hands them to Exei over a secure server-to-server call, and *Exei Settings* shows **Connected**. Your Exei team then links the store to your Exei account (it is told the email of your site's administrator so it can match them).
+> **What you get with ERPNext**
+> - Answers about your products that use your ERPNext items and prices
+> - Product suggestions from your catalog, with product cards in the chat
+> - Stock and price changes sent to Exei after you save them
 >
-> **What your shoppers get**
-> - Product answers that use real prices and stock, so sold-out items are never recommended
-> - "Where is my order?" answers from Sales Orders, Delivery Notes and Invoices
-> - Abandoned cart and reorder reminders (with the Exei Growth Agent)
+> **You stay in control**
+> - Set each agent's name, greeting, look and handoff rules
+> - Add your store policies, help documents and FAQs
+> - See conversations from every channel in one inbox, and take over a chat
 >
-> **What the app does**
-> - Sends a signed change event whenever an Item, Price, Stock level, Customer, Order, Delivery, Invoice, Payment or Purchase document changes
-> - Retries automatically if Exei is unreachable (back-off from 1 minute up to 1 hour)
-> - Shows every event and its delivery status in the *Exei Outbox* list
-> - Disconnects cleanly: on uninstall the app's user is disabled and its key stops working
+> **How it connects**
+> Install the app. It creates its own read-only user and key and hands them to Exei. There are no keys to copy. The app does not change your ERPNext data, apart from adding one field, `exei_checkout_id`, to Sales Order.
 >
-> **Safe by design.** The integration user has read-only permission on 24 document types. Nothing is written to your data. Details: see the data and permissions page in the repository.
+> **Free.** The Exei Connector app is free.
 >
-> Requires an Exei account (exei.ai). Works with ERPNext v15 and v16.
+> Works with ERPNext v15 and v16. Help: support@exei.ai and https://exei.ai/user-guide
 
 **Tags:** AI, Chatbot, E-commerce, WhatsApp, Customer support, Integration
 
-## 2. Screenshots to capture (1280×800, light theme, demo data only)
+Do not add these until Exei can do them with ERPNext data: order status answers, COD confirmation, abandoned cart or reorder reminders.
 
-1. **Exei Settings, not connected**: the page with the *Connect Exei* button. ✅ Captured: `docs/screenshots/01-exei-settings-not-connected.png` (real, from ERPNext v16.64).
-2. **Install App dialog** with *Exei Connector* in the list (shows it needs no setup).
-3. **Exei Settings, connected**: status Connected, last flush time, pending events 0.
-4. **Exei Outbox list** with Sent events (Sales Order, Item, Bin).
-5. **Role Permission Manager** showing *Exei Read* with read-only access.
-6. *(Optional)* The Exei dashboard showing the store connected.
+## 2. Screenshots (demo data only)
+
+| File | Shows | State |
+|---|---|---|
+| `screenshots/01-exei-settings-not-connected.png` | Exei Settings before connecting | Ready |
+| `screenshots/02-exei-agents.png` | The agents in Exei | Ready |
+| `screenshots/03-exei-chat-widget-design.png` | Chat design settings | Ready |
+| To capture | Exei Settings, connected | Needed |
+| To capture | Exei Outbox with sent events | Needed |
+| To capture | A chat answering about a demo product | Needed |
+
+![Exei Settings, not connected](screenshots/01-exei-settings-not-connected.png)
+
+![Exei agents](screenshots/02-exei-agents.png)
+
+![Chat design settings](screenshots/03-exei-chat-widget-design.png)
 
 Never show a real customer name, phone number, email or API key.
 

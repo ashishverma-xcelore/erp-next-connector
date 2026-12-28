@@ -1,14 +1,20 @@
 # Exei Connector
 
-Connect your ERPNext site to **Exei**, the AI agent platform for e-commerce. Your AI shopping assistant and customer service agent answer shoppers using your live ERPNext data: real prices, real stock and real order status.
+Connect your ERPNext site to **Exei**, the AI agent platform for e-commerce. Your AI agents answer shoppers using your ERPNext catalog: products, prices and stock.
 
 **Install it and you are connected.** There are no API keys to copy and nothing to configure. When the app is installed it creates its own read-only user and API key and hands them to Exei over a secure server-to-server call. Exei Settings then shows **Connected**, and Exei starts importing your history.
 
 ## What your shoppers get
 
-- Product answers that use real prices and stock, so sold-out items are never recommended
-- "Where is my order?" answers from Sales Orders, Delivery Notes and Invoices
-- Abandoned cart and reorder reminders (with the Exei Growth Agent)
+- Answers about your products that use your ERPNext items and prices
+- Product suggestions from your catalog
+- Stock and price changes sent to Exei after you save them
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Exei agents](docs/screenshots/02-exei-agents.png) | ![Chat design settings](docs/screenshots/03-exei-chat-widget-design.png) |
 
 ## How it works
 
@@ -36,7 +42,7 @@ On Frappe Cloud: your site → **Apps** → **Install App** → **Exei Connector
 
 Works with ERPNext **v15 and v16**. The install is refused on other versions.
 
-Requires an Exei account. Release notes: [CHANGELOG.md](CHANGELOG.md). Developer notes, manual connection options and the Exei side of the protocol: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+The app is free. Requires an Exei account. Release notes: [CHANGELOG.md](CHANGELOG.md). Developer notes, manual connection options and the Exei side of the protocol: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## License
 
