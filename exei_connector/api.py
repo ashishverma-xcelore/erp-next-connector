@@ -4,7 +4,7 @@ import requests
 from frappe import _
 
 from exei_connector.autoconfig import InvalidPairingConfig, normalize_url
-from exei_connector.pairing import pair
+from exei_connector.pairing import pair, register
 from exei_connector.signing import sign
 
 
