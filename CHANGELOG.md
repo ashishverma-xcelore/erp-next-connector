@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix: the Exei Read role no longer has export permission. Existing sites are corrected on `bench migrate`.
+
 ## 0.3.2
 
 - Changes are sent to Exei right after they are saved. The scheduled job now only retries.
