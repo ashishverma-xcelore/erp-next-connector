@@ -28,6 +28,10 @@ frappe.ui.form.on("Exei Settings", {
 			}
 		}
 
+		if (frm.doc.onboarding_url && !connected) {
+			frm.add_custom_button(__("Open Exei"), () => window.location.assign(frm.doc.onboarding_url));
+		}
+
 		frm.add_custom_button(connected ? __("Reconnect") : __("Connect Exei"), () => open_connect_dialog(frm)).addClass(
 			"btn-primary"
 		);

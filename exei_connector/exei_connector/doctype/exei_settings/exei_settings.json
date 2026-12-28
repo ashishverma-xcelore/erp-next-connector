@@ -11,6 +11,8 @@
   "connected_at",
   "claim_url",
   "claim_expires_at",
+  "onboarding_url",
+  "onboarding_opened",
   "retry_registration",
   "column_break_conn",
   "exei_url",
@@ -58,6 +60,22 @@
    "fieldtype": "Data",
    "label": "Claim Link",
    "length": 500,
+   "read_only": 1
+  },
+  {
+   "fieldname": "onboarding_url",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Exei Setup Link",
+   "length": 500,
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "onboarding_opened",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Exei Setup Opened",
    "read_only": 1
   },
   {
@@ -147,7 +165,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-17 18:00:00.000000",
+ "modified": "2026-12-28 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Exei Connector",
  "name": "Exei Settings",

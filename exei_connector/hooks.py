@@ -8,6 +8,9 @@ app_color = "#5B4BFF"
 app_license = "mit"
 required_apps = ["erpnext"]
 
+# Opens Exei once after install
+app_include_js = "/assets/exei_connector/js/onboarding.js"
+
 # ------------------------------------------------------------------ install / uninstall
 before_install = "exei_connector.install.before_install"
 after_install = "exei_connector.install.after_install"

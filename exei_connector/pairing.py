@@ -111,6 +111,11 @@ def register() -> str:
     settings.exei_url = url
     settings.event_secret = event_secret
     settings.integration_user = user.name
+    onboarding_url = data.get("onboardingUrl")
+    # ! The browser is sent here, so only a web address is kept
+    if str(onboarding_url).startswith(("https://", "http://localhost")):
+        settings.onboarding_url = onboarding_url
+        settings.onboarding_opened = 0
     if data.get("status") == "connected" and data.get("connectionId"):
         settings.connection_id = data["connectionId"]
         settings.status = "Connected"
@@ -155,6 +160,7 @@ def check_claim() -> dict:
         settings.connected_at = now_datetime()
         settings.last_error = None
         _clear_claim(settings)
+        settings.onboarding_url = None  # the owner has been to Exei already
         settings.save(ignore_permissions=True)
         return {"claimed": data["connectionId"]}
     if data.get("status") == "expired":

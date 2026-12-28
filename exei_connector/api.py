@@ -30,6 +30,17 @@ def new_claim_link():
 
 
 @frappe.whitelist(methods=["POST"])
+def take_onboarding_url():
+    """The Exei setup link, handed out once so the desk does not redirect again."""
+    frappe.only_for("System Manager")
+    settings = frappe.get_single("Exei Settings")
+    if not settings.onboarding_url or settings.onboarding_opened:
+        return None
+    frappe.db.set_single_value("Exei Settings", "onboarding_opened", 1)
+    return settings.onboarding_url
+
+
+@frappe.whitelist(methods=["POST"])
 def check_claim_now():
     frappe.only_for("System Manager")
     from exei_connector.pairing import check_claim
