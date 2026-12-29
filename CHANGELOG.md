@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New Exei Wishlist record: products a shopper saved on the store website are sent to Exei.
+- The menu shows the Exei logo, with Open Exei, Exei Settings and Sync Log entries.
+- After install, Exei opens in a new tab. When the browser blocks it, a button opens it.
+- Exei URL is no longer shown. A test site sets `exei_url` and `exei_app_url` in site config.
+- Exei now has its own menu entry: on ERPNext's left menu on version 16, and on the apps screen on version 15. It opens Exei Settings.
 - Fix: the Exei Read role no longer has export permission. Existing sites are corrected on `bench migrate`.
 
 ## 0.3.2

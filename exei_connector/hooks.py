@@ -8,8 +8,21 @@ app_color = "#5B4BFF"
 app_license = "mit"
 required_apps = ["erpnext"]
 
+# The apps screen entry. On Frappe 16 the dock below puts Exei on ERPNext's left menu instead.
+add_to_apps_screen = [
+    {
+        "name": app_name,
+        "logo": app_logo_url,
+        "title": "Exei",
+        "route": "/app/exei-settings",
+        "has_permission": "exei_connector.api.has_app_permission",
+    }
+]
+
 # Opens Exei once after install
 app_include_js = "/assets/exei_connector/js/onboarding.js"
+# The Exei mark, used by the menu entries
+app_include_icons = "/assets/exei_connector/icons.svg"
 
 # ------------------------------------------------------------------ install / uninstall
 before_install = "exei_connector.install.before_install"
@@ -40,6 +53,8 @@ TRACKED_DOCTYPES = {
     "Purchase Order": _SUBMITTABLE,
     "Purchase Receipt": _SUBMITTABLE,
     "Purchase Invoice": _SUBMITTABLE,
+    # A shopper's saved products, written by the store website
+    "Exei Wishlist": _MASTER,
     # Stock levels: the app can see these directly (webhooks could not); sent once per Bin per run.
     "Bin": ["on_update"],
 }

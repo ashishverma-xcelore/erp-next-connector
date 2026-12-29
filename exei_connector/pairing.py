@@ -173,7 +173,7 @@ def pair(pairing_code: str, exei_url: str | None = None, import_since: str | Non
     settings = frappe.get_single("Exei Settings")
     try:
         code = normalize_code(pairing_code)
-        url = normalize_url(exei_url or settings.exei_url)
+        url = normalize_url(exei_url) if exei_url else _exei_url(settings)
         since = normalize_since(import_since)
     except InvalidPairingConfig as exc:
         frappe.throw(_(str(exc)))

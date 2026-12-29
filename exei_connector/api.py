@@ -1,9 +1,11 @@
 """Actions behind the buttons in Exei Settings. System Manager only."""
+from urllib.parse import urlsplit
+
 import frappe
 import requests
 from frappe import _
 
-from exei_connector.autoconfig import InvalidPairingConfig, normalize_url
+from exei_connector.autoconfig import DEFAULT_EXEI_APP_URL, InvalidPairingConfig, normalize_url
 from exei_connector.pairing import pair, register
 from exei_connector.signing import sign
 
@@ -13,6 +15,31 @@ def _check_exei_url(url: str) -> str:
         return normalize_url(url)
     except InvalidPairingConfig as exc:
         frappe.throw(_(str(exc)))
+
+
+def has_app_permission() -> bool:
+    """Only the people who can open Exei Settings see the Exei icon."""
+    return "System Manager" in frappe.get_roles()
+
+
+def _exei_app_page() -> str | None:
+    """Where store owners work in Exei, or None when this site does not know the address."""
+    url = frappe.get_site_config().get("exei_app_url")
+    if not url:
+        link = urlsplit(frappe.db.get_single_value("Exei Settings", "onboarding_url") or "")
+        url = f"{link.scheme}://{link.netloc}" if link.netloc else DEFAULT_EXEI_APP_URL
+    return _check_exei_url(url) + "/addAgent" if url else None
+
+
+@frappe.whitelist(methods=["GET"])
+def open_exei():
+    """The Open Exei menu entry."""
+    frappe.only_for("System Manager")
+    page = _exei_app_page()
+    if not page:
+        frappe.throw(_("The Exei dashboard address is not set. Add exei_app_url to the site config."))
+    frappe.local.response["type"] = "redirect"
+    frappe.local.response["location"] = page
 
 
 @frappe.whitelist(methods=["POST"])
@@ -31,13 +58,15 @@ def new_claim_link():
 
 @frappe.whitelist(methods=["POST"])
 def take_onboarding_url():
-    """The Exei setup link, handed out once so the desk does not redirect again."""
+    """The page to open after install, handed out once. A setup link signs the owner in, so it comes first."""
     frappe.only_for("System Manager")
     settings = frappe.get_single("Exei Settings")
-    if not settings.onboarding_url or settings.onboarding_opened:
+    if settings.onboarding_opened:
         return None
-    frappe.db.set_single_value("Exei Settings", "onboarding_opened", 1)
-    return settings.onboarding_url
+    url = settings.onboarding_url or (_exei_app_page() if settings.status == "Connected" else None)
+    if url:
+        frappe.db.set_single_value("Exei Settings", "onboarding_opened", 1)
+    return url
 
 
 @frappe.whitelist(methods=["POST"])

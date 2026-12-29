@@ -1,0 +1,39 @@
+{
+ "app": "exei_connector",
+ "creation": "2026-12-29 00:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Sidebar",
+ "header_icon": "exei",
+ "idx": 0,
+ "items": [
+  {
+   "icon": "settings",
+   "label": "Exei Settings",
+   "link_to": "Exei Settings",
+   "link_type": "DocType",
+   "type": "Link"
+  },
+  {
+   "icon": "list",
+   "label": "Sync Log",
+   "link_to": "Exei Outbox",
+   "link_type": "DocType",
+   "type": "Link"
+  },
+  {
+   "icon": "external-link",
+   "label": "Open Exei",
+   "link_type": "URL",
+   "url": "/api/method/exei_connector.api.open_exei",
+   "open_in_new_tab": 1,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-29 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Exei Connector",
+ "name": "Exei Connector",
+ "owner": "Administrator",
+ "standard": 1,
+ "title": "Exei Connector"
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="exei-icons" style="display: none">
+  <symbol id="icon-exei" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#5B4BFF" stroke="none"/>
+    <path d="M84 70h92v26H114v22h54v26h-54v22h62v26H84z" fill="#FFFFFF" stroke="none"/>
+    <circle cx="198" cy="64" r="18" fill="#FFB86B" stroke="none"/>
+  </symbol>
+</svg>

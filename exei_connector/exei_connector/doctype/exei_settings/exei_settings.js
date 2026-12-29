@@ -28,8 +28,10 @@ frappe.ui.form.on("Exei Settings", {
 			}
 		}
 
-		if (frm.doc.onboarding_url && !connected) {
-			frm.add_custom_button(__("Open Exei"), () => window.location.assign(frm.doc.onboarding_url));
+		if (connected) {
+			frm.add_custom_button(__("Open Exei"), () => window.open("/api/method/exei_connector.api.open_exei", "_blank"));
+		} else if (frm.doc.onboarding_url) {
+			frm.add_custom_button(__("Open Exei"), () => window.open(frm.doc.onboarding_url, "_blank", "noopener"));
 		}
 
 		frm.add_custom_button(connected ? __("Reconnect") : __("Connect Exei"), () => open_connect_dialog(frm)).addClass(
@@ -72,13 +74,6 @@ function open_connect_dialog(frm) {
 	const d = new frappe.ui.Dialog({
 		title: __("Connect Exei"),
 		fields: [
-			{
-				fieldname: "exei_url",
-				fieldtype: "Data",
-				label: __("Exei URL"),
-				reqd: 1,
-				default: frm.doc.exei_url || "https://api.exei.ai",
-			},
 			{
 				fieldname: "pairing_code",
 				fieldtype: "Data",

@@ -5,6 +5,8 @@ from urllib.parse import urlparse
 
 DEFAULT_EXEI_URL = "https://api.exei.ai"
 CODE_KEY = "exei_pairing_code"
+# ! Set to the address of the production Exei dashboard before a release. A test site uses `exei_app_url` instead.
+DEFAULT_EXEI_APP_URL = ""
 URL_KEY = "exei_url"
 SINCE_KEY = "exei_import_since"
 

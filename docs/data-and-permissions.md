@@ -15,7 +15,7 @@ It also creates one API-only user `exei-integration@<site>` (no password, role E
 
 ## DocTypes the integration user can read
 
-Company, Currency, UOM, Warehouse, Item, Item Group, Brand, Item Price, Price List, Bin, Customer, Customer Group, Territory, Supplier, Supplier Group, Quotation, Sales Order, Sales Invoice, Delivery Note, Payment Entry, Purchase Order, Purchase Receipt, Purchase Invoice, Deleted Document.
+Company, Currency, UOM, Warehouse, Item, Item Group, Brand, Item Price, Price List, Bin, Customer, Customer Group, Territory, Supplier, Supplier Group, Quotation, Sales Order, Sales Invoice, Delivery Note, Payment Entry, Purchase Order, Purchase Receipt, Purchase Invoice, Deleted Document, Exei Wishlist (products a shopper saved on the store website).
 
 ## What is sent to Exei
 

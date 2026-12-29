@@ -1,0 +1,21 @@
+{
+ "app": "exei_connector",
+ "creation": "2026-12-29 00:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [
+  {
+   "icon": "exei",
+   "link_to": "Exei Connector",
+   "link_type": "Sidebar",
+   "title": "Exei"
+  }
+ ],
+ "modified": "2026-12-29 19:00:00.000000",
+ "modified_by": "Administrator",
+ "mount_on": "erpnext",
+ "name": "exei_connector",
+ "owner": "Administrator",
+ "standard": 1
+}

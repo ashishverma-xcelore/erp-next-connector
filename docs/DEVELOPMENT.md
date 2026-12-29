@@ -31,13 +31,14 @@ bench --site <your-site> migrate
 ```bash
 bench --site <your-site> set-config exei_pairing_code EXEI-7K2M-9QXD
 bench --site <your-site> set-config exei_url <your Exei URL>            # optional
+bench --site <your-site> set-config exei_app_url <your Exei dashboard URL>  # where Open Exei goes
 bench --site <your-site> set-config exei_import_since 2024-01-01        # optional
 bench --site <your-site> install-app exei_connector                     # or, if already installed: bench --site <your-site> migrate
 ```
 
 The code is removed from site config once used. Retry with `bench --site <your-site> exei-connect --code <new code>`.
 
-**By hand.** Create a pairing code (valid 15 minutes), open **Exei Settings** (`/app/exei-settings`) → **Connect Exei**, enter the Exei URL and the code → **Connect**.
+**By hand.** Create a pairing code (valid 15 minutes), open **Exei Settings** (`/app/exei-settings`) → **Connect Exei**, enter the code → **Connect**. The address comes from `exei_url` in site config.
 
 If the site also has Frappe Webhooks created earlier by the Exei sync service (`pnpm webhooks setup`), remove them (`pnpm webhooks remove`) after connecting the app, so changes are not sent twice.
 
