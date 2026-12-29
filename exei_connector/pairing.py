@@ -32,6 +32,15 @@ def save_error(settings, message: str):
     frappe.db.commit()  # nosemgrep: frappe-manual-commit
 
 
+def _keep_dashboard_link(settings, link) -> bool:
+    """Stores the address Exei gave for this store. "Open Exei" also takes the dashboard address from it."""
+    # ! The browser is sent here, so only a web address is kept
+    if not str(link).startswith(("https://", "http://localhost")):
+        return False
+    settings.onboarding_url = link
+    return True
+
+
 def _clear_claim(settings):
     settings.claim_url = None
     settings.claim_expires_at = None
@@ -111,10 +120,7 @@ def register() -> str:
     settings.exei_url = url
     settings.event_secret = event_secret
     settings.integration_user = user.name
-    onboarding_url = data.get("onboardingUrl")
-    # ! The browser is sent here, so only a web address is kept
-    if str(onboarding_url).startswith(("https://", "http://localhost")):
-        settings.onboarding_url = onboarding_url
+    if _keep_dashboard_link(settings, data.get("onboardingUrl")):
         settings.onboarding_opened = 0
     if data.get("status") == "connected" and data.get("connectionId"):
         settings.connection_id = data["connectionId"]
@@ -212,6 +218,9 @@ def pair(pairing_code: str, exei_url: str | None = None, import_since: str | Non
     settings.exei_url = url
     settings.connection_id = data["connectionId"]
     settings.event_secret = event_secret
+    # The owner came from the dashboard with a code, so nothing opens by itself
+    if _keep_dashboard_link(settings, data.get("onboardingUrl")):
+        settings.onboarding_opened = 1
     settings.integration_user = user.name
     settings.status = "Connected"
     settings.enabled = 1
