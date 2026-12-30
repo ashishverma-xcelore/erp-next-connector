@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Published Web Pages and Help Articles, such as policies and FAQs, are sent to Exei's AI by their links. Run `bench migrate`.
+- Buyer contacts and addresses are sent to Exei: email, phone and postal address. Exei keeps only those linked to a Customer. Run `bench migrate` to give the Exei Read role access.
 - New Exei Wishlist record: products a shopper saved on the store website are sent to Exei.
 - The menu shows the Exei logo, with Open Exei, Exei Settings and Sync Log entries.
 - After install, Exei opens in a new tab. When the browser blocks it, a button opens it.

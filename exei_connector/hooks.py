@@ -44,6 +44,12 @@ TRACKED_DOCTYPES = {
     "Item": _MASTER,
     "Item Price": _MASTER,
     "Customer": _MASTER,
+    # Kept by Exei only when linked to a Customer
+    "Contact": _MASTER,
+    "Address": _MASTER,
+    # Published policy pages and FAQs: Exei trains its AI on their links
+    "Web Page": _MASTER,
+    "Help Article": _MASTER,
     "Supplier": _MASTER,
     "Sales Order": _SUBMITTABLE,
     "Sales Invoice": _SUBMITTABLE,

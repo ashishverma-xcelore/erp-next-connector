@@ -12,7 +12,7 @@ For people who run the app on their own bench, develop it, or run the Exei side.
 | **Disconnect** | Tells Exei, rotates the key secret so the old key stops working |
 | **Uninstall** | Tells Exei, disables the integration user and removes its key, removes the role |
 
-Tracked DocTypes: Warehouse, Item Group, Brand, Item, Item Price, Customer, Supplier, Sales Order, Sales Invoice, Delivery Note, Payment Entry, Quotation, Purchase Order, Purchase Receipt, Purchase Invoice, **Bin** (stock levels: the app sees them directly, webhooks could not).
+Tracked DocTypes: Warehouse, Item Group, Brand, Item, Item Price, Web Page, Help Article, Customer, Contact, Address, Supplier, Sales Order, Sales Invoice, Delivery Note, Payment Entry, Quotation, Purchase Order, Purchase Receipt, Purchase Invoice, **Bin** (stock levels: the app sees them directly, webhooks could not).
 
 ## Self-hosted bench
 

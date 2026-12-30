@@ -9,6 +9,7 @@ Exei Connector ("the app") is a free, open source Frappe app published by Xcelor
 - **When it is installed:** your site's address and name, the API key and secret of the read-only user the app creates, a signing secret, the app version, and the email address of your site's first System Manager (used only as a contact so Exei can link the store to your account).
 - **When something changes in ERPNext:** a small signed notice with the document type, document name, modified time and event name. The notice contains no document content.
 - **When Exei syncs:** Exei reads the documents the app is allowed to see, using the read-only user: items, prices, stock, customers, suppliers, sales orders and invoices, delivery notes, payments, quotations and purchase documents. These can contain customer names, phone numbers, email addresses and addresses.
+- **Published pages:** Exei's AI reads your published Web Pages and Help Articles, such as policies and FAQs, from their public links, so it can answer shoppers from them. Unpublishing or deleting a page removes its link.
 
 ## What the app does not do
 

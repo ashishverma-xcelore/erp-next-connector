@@ -9,9 +9,10 @@ ROLE = "Exei Read"
 # Read-only access, nothing more: what Exei needs to answer shoppers and owners.
 READ_DOCTYPES = [
     "Company", "Currency", "UOM", "Warehouse", "Item", "Item Group", "Brand", "Item Price", "Price List", "Bin",
-    "Customer", "Customer Group", "Territory", "Supplier", "Supplier Group",
+    "Customer", "Customer Group", "Contact", "Address", "Territory", "Supplier", "Supplier Group",
     "Quotation", "Sales Order", "Sales Invoice", "Delivery Note", "Payment Entry",
     "Purchase Order", "Purchase Receipt", "Purchase Invoice", "Deleted Document", "Exei Wishlist",
+    "Web Page", "Help Article",
 ]
 
 CUSTOM_FIELDS = {
