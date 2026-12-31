@@ -1,7 +1,7 @@
 """Reads the pairing request an owner left in site config. Pure helpers, no Frappe import, so they are unit-tested on their own."""
 import re
 from datetime import date
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit
 
 DEFAULT_EXEI_URL = "https://api.exei.ai"
 CODE_KEY = "exei_pairing_code"
@@ -22,6 +22,16 @@ def normalize_code(code) -> str:
     if not _CODE.match(code):
         raise InvalidPairingConfig("The pairing code must look like EXEI-7K2M-9QXD")
     return code
+
+
+def safe_link(link) -> str | None:
+    """A link from Exei that is safe to put in a page and open: https, or http on this machine."""
+    text = str(link or "")
+    if not text or any(c in text for c in " \"'<>`\\") or not text.isprintable():
+        return None
+    parts = urlsplit(text)
+    local = parts.scheme == "http" and parts.hostname in ("localhost", "127.0.0.1")
+    return text if (parts.scheme == "https" and parts.hostname) or local else None
 
 
 def normalize_url(url) -> str:

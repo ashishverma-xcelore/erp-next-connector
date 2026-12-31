@@ -5,7 +5,7 @@ from frappe import _
 from frappe.utils import now_datetime
 
 from exei_connector import __version__
-from exei_connector.autoconfig import InvalidPairingConfig, normalize_code, normalize_since, normalize_url
+from exei_connector.autoconfig import InvalidPairingConfig, normalize_code, normalize_since, normalize_url, safe_link
 from exei_connector.install import ensure_integration_user, ensure_role_and_permissions, generate_api_keys
 
 TIMEOUT = 30
@@ -13,9 +13,10 @@ TIMEOUT = 30
 
 def _error_message(resp) -> str:
     try:
-        return resp.json().get("error", {}).get("message") or resp.text[:300]
+        message = resp.json().get("error", {}).get("message") or resp.text[:300]
     except ValueError:
-        return resp.text[:300]
+        message = resp.text[:300]
+    return frappe.utils.escape_html(str(message))  # ! shown in the desk
 
 
 def _commit_new_keys():
@@ -35,7 +36,7 @@ def save_error(settings, message: str):
 def _keep_dashboard_link(settings, link) -> bool:
     """Stores the address Exei gave for this store. "Open Exei" also takes the dashboard address from it."""
     # ! The browser is sent here, so only a web address is kept
-    if not str(link).startswith(("https://", "http://localhost")):
+    if not safe_link(link):
         return False
     settings.onboarding_url = link
     return True
@@ -131,19 +132,28 @@ def register() -> str:
         settings.last_error = None
         settings.save(ignore_permissions=True)
         return f"Connected to Exei as {data['connectionId']}."
+    claim_url = safe_link(data.get("claimUrl"))
+    if not claim_url:
+        settings.retry_registration = 1
+        save_error(settings, "Exei sent a claim link that is not a secure web address.")
+        return "Exei registration failed. It will be retried every minute."
     settings.status = "Waiting for owner"
     settings.enabled = 0  # no events are recorded until the owner claims
-    settings.claim_url = data["claimUrl"]
+    settings.claim_url = claim_url
     settings.claim_expires_at = frappe.utils.get_datetime(data["expiresAt"]).replace(tzinfo=None)
     settings.retry_registration = 0
     settings.last_error = None
     settings.save(ignore_permissions=True)
-    return f"Open this link, signed in to Exei, to finish connecting: {data['claimUrl']}"
+    # ! Whoever opens the claim link gets this store, so it is never printed or logged
+    return "Open Exei Settings to finish connecting this store."
 
 
 def check_claim() -> dict:
     """Every minute. Waiting: has the owner claimed? Lost or expired: register again. Registration failed: retry."""
     settings = frappe.get_single("Exei Settings")
+    user = settings.integration_user
+    if user and frappe.db.exists("User", user) and not frappe.db.get_value("User", user, "enabled"):
+        return {"skipped": "The integration user is disabled"}  # ! the owner cut access; do not switch it back on
     if settings.retry_registration and settings.status in ("Error", "Not connected"):
         return {"registered": register()}
     if settings.status != "Waiting for owner" or not settings.claim_url:

@@ -84,7 +84,7 @@ def environment_warnings():
         if is_scheduler_disabled():
             warnings.append("The scheduler is disabled, so changes will not be sent. Run: bench --site <site> enable-scheduler.")
     except Exception:  # noqa: BLE001 - a missing helper on some versions must not break install
-        pass
+        frappe.logger("exei_connector").exception("Could not check whether the scheduler is enabled")
     if not frappe.conf.get("host_name"):
         warnings.append("host_name is not set in site config, so Exei may get a wrong site URL. Run: bench --site <site> set-config host_name https://your-site.")
     return warnings
@@ -93,19 +93,41 @@ def environment_warnings():
 def after_migrate():
     # Keeps permissions and fields in place after ERPNext upgrades.
     ensure_role_and_permissions()
+    restrict_integration_user()
     create_custom_fields(CUSTOM_FIELDS, update=True)
     _try_auto_connect()  # covers an owner who added exei_pairing_code after install, then ran bench migrate
 
 
 def ensure_role_and_permissions():
+    # ! No desk access: a desk role gives the integration user Frappe's "All" and "Desk User" rights, which can write
     if not frappe.db.exists("Role", ROLE):
-        frappe.get_doc({"doctype": "Role", "role_name": ROLE, "desk_access": 1}).insert(ignore_permissions=True)
+        frappe.get_doc({"doctype": "Role", "role_name": ROLE, "desk_access": 0}).insert(ignore_permissions=True)
+    elif frappe.db.get_value("Role", ROLE, "desk_access"):
+        role = frappe.get_doc("Role", ROLE)
+        role.desk_access = 0
+        role.save(ignore_permissions=True)
     from frappe.permissions import add_permission, update_permission_property
 
     for doctype in READ_DOCTYPES:
         if frappe.db.exists("DocType", doctype):
-            add_permission(doctype, ROLE, 0)  # read only, at permission level 0
+            rule = {"parent": doctype, "role": ROLE, "permlevel": 0, "if_owner": 0}
+            if not frappe.db.exists("Custom DocPerm", rule):  # add_permission shows the owner a notice for a rule that exists
+                add_permission(doctype, ROLE, 0)  # read only, at permission level 0
             update_permission_property(doctype, ROLE, 0, "export", 0)  # Frappe turns export on by default
+    hide_deleted_contents()
+
+
+def hide_deleted_contents():
+    """Exei needs to know what was deleted, never what it contained: `data` holds the whole record, of any DocType."""
+    from frappe.permissions import add_permission
+
+    frappe.make_property_setter(
+        {"doctype": "Deleted Document", "fieldname": "data", "property": "permlevel", "value": 1, "property_type": "Int"}
+    )
+    # ! the field now sits at level 1, so the people who restore deleted records need read access to that level
+    rule = {"parent": "Deleted Document", "role": "System Manager", "permlevel": 1, "if_owner": 0}
+    if not frappe.db.exists("Custom DocPerm", rule):
+        add_permission("Deleted Document", "System Manager", 1)
 
 
 def integration_user_email():
@@ -118,16 +140,13 @@ def ensure_integration_user():
     if frappe.db.exists("User", email):
         user = frappe.get_doc("User", email)
         user.enabled = 1
-        if ROLE not in [r.role for r in user.roles]:
-            user.append("roles", {"role": ROLE})
-        user.save(ignore_permissions=True)
+        _only_our_role(user)
         return user
     user = frappe.get_doc(
         {
             "doctype": "User",
             "email": email,
             "first_name": "Exei Integration",
-            "user_type": "System User",
             "send_welcome_email": 0,
             "enabled": 1,
             "roles": [{"role": ROLE}],
@@ -136,6 +155,19 @@ def ensure_integration_user():
     user.flags.ignore_password_policy = True
     user.insert(ignore_permissions=True)
     return user
+
+
+def _only_our_role(user):
+    """A role someone added to this user would otherwise reach Exei with the next key."""
+    user.set("roles", [{"role": ROLE}])
+    user.save(ignore_permissions=True)
+
+
+def restrict_integration_user():
+    """For sites installed earlier. It never re-enables a user the owner has disabled."""
+    email = integration_user_email()
+    if frappe.db.exists("User", email):
+        _only_our_role(frappe.get_doc("User", email))
 
 
 def generate_api_keys(user):
@@ -151,7 +183,6 @@ def generate_api_keys(user):
 def before_uninstall():
     from exei_connector.api import notify_disconnect
 
-    notify_disconnect(reason="uninstall")
     email = integration_user_email()
     if frappe.db.exists("User", email):
         user = frappe.get_doc("User", email)
@@ -159,7 +190,12 @@ def before_uninstall():
         user.api_key = None
         user.api_secret = frappe.generate_hash(length=15)  # empty would keep the stored secret
         user.save(ignore_permissions=True)
+    notify_disconnect(reason="uninstall")  # after the key is dead, so a failure here leaves nothing usable
     frappe.db.delete("Custom DocPerm", {"role": ROLE})
+    # put the deleted-record contents back where they were before this app
+    frappe.db.delete("Property Setter", {"doc_type": "Deleted Document", "field_name": "data", "property": "permlevel"})
+    frappe.db.delete("Custom DocPerm", {"parent": "Deleted Document", "role": "System Manager", "permlevel": 1})
+    frappe.clear_cache(doctype="Deleted Document")
     if frappe.db.exists("Role", ROLE):
         frappe.delete_doc("Role", ROLE, ignore_permissions=True, force=True)
     # The Sales Order field exei_checkout_id is kept on purpose: it holds order data.

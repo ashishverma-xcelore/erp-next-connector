@@ -122,7 +122,7 @@ def flush_outbox(limit: int = BATCH) -> dict:
                 headers={"Content-Type": "application/json", "X-Frappe-Webhook-Signature": sign(body, secret)},
                 timeout=SEND_TIMEOUT,
             )
-            status, error = resp.status_code, None if resp.ok else resp.text[:500]
+            status, error = resp.status_code, None if resp.ok else frappe.utils.escape_html(resp.text)[:500]
         except requests.RequestException as exc:
             status, error = 0, str(exc)[:500]
             network_errors += 1

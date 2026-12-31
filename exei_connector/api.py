@@ -6,7 +6,7 @@ import requests
 from frappe import _
 
 from exei_connector.autoconfig import DEFAULT_EXEI_APP_URL, InvalidPairingConfig, normalize_url
-from exei_connector.pairing import pair, register
+from exei_connector.pairing import installer_email, pair, register
 from exei_connector.signing import sign
 
 
@@ -63,9 +63,17 @@ def take_onboarding_url():
     settings = frappe.get_single("Exei Settings")
     if settings.onboarding_opened:
         return None
+    # ! A setup link signs its opener in to the Exei account, so another System Manager must not receive it
+    user = frappe.session.user
+    if user != "Administrator" and frappe.db.get_value("User", user, "email") != installer_email():
+        return None
     url = settings.onboarding_url or (_exei_app_page() if settings.status == "Connected" else None)
     if url:
         frappe.db.set_single_value("Exei Settings", "onboarding_opened", 1)
+        if settings.onboarding_url:
+            # handed out once: keep only the dashboard address, which "Open Exei" needs
+            link = urlsplit(settings.onboarding_url)
+            frappe.db.set_single_value("Exei Settings", "onboarding_url", f"{link.scheme}://{link.netloc}")
     return url
 
 
@@ -80,7 +88,6 @@ def check_claim_now():
 @frappe.whitelist(methods=["POST"])
 def disconnect():
     frappe.only_for("System Manager")
-    notify_disconnect(reason="owner")
     settings = frappe.get_single("Exei Settings")
     if settings.integration_user and frappe.db.exists("User", settings.integration_user):
         user = frappe.get_doc("User", settings.integration_user)
@@ -88,6 +95,7 @@ def disconnect():
         # ! the key Exei holds stops working immediately.
         user.api_secret = frappe.generate_hash(length=15)
         user.save(ignore_permissions=True)
+    notify_disconnect(reason="owner")  # after the key is dead, so a failure here leaves nothing usable
     settings.status = "Not connected"
     settings.enabled = 0
     settings.claim_url = None
@@ -133,5 +141,5 @@ def notify_disconnect(reason: str):
             },
             timeout=10,
         )
-    except requests.RequestException:
-        pass
+    except Exception:  # noqa: BLE001 - a missing secret or an unreachable Exei must not stop a disconnect
+        frappe.logger("exei_connector").exception("Could not tell Exei about the disconnect")
