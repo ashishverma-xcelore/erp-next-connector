@@ -22,7 +22,7 @@ add_to_apps_screen = [
 # Opens Exei once after install
 app_include_js = "/assets/exei_connector/js/onboarding.js"
 # The Exei mark, used by the menu entries
-app_include_icons = "/assets/exei_connector/icons.svg"
+app_include_icons = "/assets/exei_connector/icons.svg?v=5"
 
 # ------------------------------------------------------------------ install / uninstall
 before_install = "exei_connector.install.before_install"
